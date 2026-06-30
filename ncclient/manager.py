@@ -252,7 +252,11 @@ def call_home(*args, **kwds):
     sock, remote_host = srv_socket.accept()
     logger.info('Callhome connection initiated from remote host {0}'.format(remote_host))
     kwds['sock'] = sock
-    return connect_ssh(*args, **kwds)
+    if kwds.pop("use_libssh", False):
+        kwds["host"] = remote_host[0]
+        return connect_libssh(*args, **kwds)
+    else:
+        return connect_ssh(*args, **kwds)
 
 class Manager:
 
